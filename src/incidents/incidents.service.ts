@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import axios from 'axios';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CreateIncidentDto } from './dto/create-incident.dto';
@@ -30,6 +31,21 @@ export class IncidentsService {
         });
         const saved = await this.incidentsRepository.save(incident);
         this.eventsGateway.emitNewIncident(saved);
+
+        // Dispatch to external Agent Hub if priority is HIGH
+        if (saved.priority === 'HIGH') {
+            const dispatchUrl = 'http://localhost:4000/dispatch';
+            console.log(`[IncidentsService] HIGH priority incident detected. Dispatching to ${dispatchUrl}...`);
+
+            // Fire and Forget (no await)
+            axios.post(dispatchUrl, {
+                ...saved,
+                timestamp: new Date(),
+            }).catch((err) => {
+                console.error(`[IncidentsService] Failed to dispatch incident ${saved.id}:`, err.message);
+            });
+        }
+
         return saved;
     }
 

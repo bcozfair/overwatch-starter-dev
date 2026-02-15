@@ -133,6 +133,17 @@ NestJS จะไม่เก็บความลับไว้คนเดี�
     > 2. กำหนด Style: สีแดง (`color: 'red'`), โปร่งแสง (`fillOpacity: 0.3`), รัศมี 500 เมตร
     > 3. ให้วงกลมนี้กระพริบได้ หรือหายไปเองเมื่อผ่านไป 10 วินาที"
 
+### Mission 15: The Eye in the Sky (จำลองกล้อง CCTV)
+บนหน้าจอ Dashboard เราต้องเห็นภาพจริงจากพื้นที่เกิดเหตุ (จำลอง)
+* **Concept:** **Multimedia in Map Popups**
+* **👉 PROMPT ACTION (ทำที่ NestJS - หน้า HTML):**
+> "อัปเกรด `index.html`:
+> ในฟังก์ชัน `addMarkerToMap`:
+> ในส่วนของ `popupContent` ให้ฝัง HTML tag ต่อท้ายข้อความ:
+> `<video src='https://www.w3schools.com/html/mov_bbb.mp4&#39; autoplay loop muted style='width: 100px; margin-top: 10px; border-radius: 4px;'>`
+> เพื่อจำลองการดูภาพ Live Feed จากพื้นที่เกิดเหตุ"
+
+
 ### Mission 16: The Adaptive HUD (ระบบเตือนภัยขั้นสุด)
 หน้าจอต้องตอบสนองต่ออารมณ์ของเหตุการณ์
 *   **Concept:** **Dynamic DOM Manipulation**
@@ -157,7 +168,17 @@ NestJS จะไม่เก็บความลับไว้คนเดี�
     > 1. ใช้ `nodemailer.createTestAccount()` เพื่อสร้างบัญชี Ethereal (Fake SMTP)
     > 2. สร้าง Transporter จาก Account นั้น
     > 3. เขียนฟังก์ชัน `sendEmail(incident)` ส่งอีเมลจ่าหน้าถึง 'commander@overwatch.ai'
-    > 4. **สำคัญ:** ให้ `console.log(nodemailer.getTestMessageUrl(info))` ออกมาด้วย เพื่อให้เรากดลิงก์ไปดูหน้าตาอีเมลได้จริง"
+    > 4. **สำคัญ:** ให้ `console.log(nodemailer.getTestMessageUrl(info))` ออกมาด้วย 
+    เพื่อให้เรากดลิงก์ไปดูหน้าตาอีเมลได้จริง"
+
+### Mission 18: The Translator Agent (ระบบแปลภาษา)
+เพื่อการประสานงานระดับนานาชาติ เราต้องแปลข้อมูลก่อนส่งแจ้งเตือน
+* **Concept:** **Data Transformation Middleware**
+* **👉 PROMPT ACTION (ทำที่ Agent Hub):**
+> "สร้าง `agents/translator-agent.js`:
+> 1. สร้างฟังก์ชัน `translate(text)`
+> 2. ใช้ Logic ง่ายๆ ในการสลับคำ (เช่น 'ไฟไหม้' -> 'Fire', 'ระเบิด' -> 'Explosion', 'ชน' -> 'Crash')
+> 3. ใน `server.js` (หรือ Distributor): ให้ส่งข้อมูลผ่าน `translate` ก่อนนำไปส่งต่อให้ ntfy หรือ Discord"
 
 ### Mission 19: The Timekeeper (ผู้คุมเวลา)
 บางงานต้องทำเป็นรอบๆ ไม่ใช่ Real-time (เช่น สรุปยอด)

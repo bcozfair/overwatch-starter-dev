@@ -140,6 +140,36 @@
             background-color: rgba(255, 255, 255, 0.05);
             transform: translateX(4px);
         }
+
+        /* High Priority Circle Animation */
+        @keyframes blinker {
+            50% {
+                opacity: 0.1;
+            }
+        }
+
+        .blink-circle {
+            animation: blinker 1s linear infinite;
+        }
+
+        /* DEFCON 1 Styles */
+        @keyframes defcon-pulse {
+            0% { background-color: #0c1117; }
+            50% { background-color: #450a0a; }
+            100% { background-color: #0c1117; }
+        }
+
+        .mode-defcon-1 {
+            animation: defcon-pulse 2s infinite;
+        }
+
+        .mode-defcon-1 aside {
+            display: none;
+        }
+
+        .mode-defcon-1 main {
+            background: transparent;
+        }
     </style>
 </head>
 
@@ -237,6 +267,7 @@
         let lastIncidentCoords = null;
         let rescuePathLayer = null;
         let isEmergencyMode = false;
+        let activeEmergencies = 0; // Mission 16: Adaptive HUD Global Variable
 
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
 
@@ -264,6 +295,15 @@
 
         socket.on('new_incident', (incident) => {
             lastIncidentCoords = [incident.latitude, incident.longitude];
+            
+            // Mission 16: Adaptive HUD Logic
+            if (incident.priority === 'HIGH') {
+                activeEmergencies++;
+                if (activeEmergencies >= 3) {
+                    document.body.classList.add('mode-defcon-1');
+                }
+            }
+
             addIncidentToUI(incident);
             addMarkerToMap(incident);
 
@@ -341,6 +381,7 @@
                         <span class="text-[8px] text-white/40">LAT: ${incident.latitude.toFixed(4)}</span>
                         <span class="text-[8px] text-white/40">LNG: ${incident.longitude.toFixed(4)}</span>
                     </div>
+                    <video src='https://www.w3schools.com/html/mov_bbb.mp4' autoplay loop muted style='width: 100%; margin-top: 10px; border-radius: 4px;'>
                 </div>
             `;
 
@@ -353,6 +394,21 @@
             if (isHigh) {
                 map.panTo([incident.latitude, incident.longitude]);
                 marker.openPopup();
+
+                // 1. ถ้าเหตุการณ์เป็น HIGH ให้สร้างวงกลม L.circle รอบพิกัด
+                // 2. กำหนด Style: สีแดง (color: 'red'), โปร่งแสง (fillOpacity: 0.3), รัศมี 500 เมตร
+                const circle = L.circle([incident.latitude, incident.longitude], {
+                    color: 'red',
+                    fillColor: '#f03',
+                    fillOpacity: 0.3,
+                    radius: 500,
+                    className: 'blink-circle' // 3. ให้วงกลมนี้กระพริบได้
+                }).addTo(map);
+
+                // หายไปเองเมื่อผ่านไป 10 วินาที
+                setTimeout(() => {
+                    map.removeLayer(circle);
+                }, 10000);
             }
         }
 

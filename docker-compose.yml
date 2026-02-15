@@ -1,0 +1,26 @@
+version: '3.8'
+
+services:
+  core:
+    build:
+      context: .
+    ports:
+      - "3000:3000"
+      - "3001:3001"
+    environment:
+      - DATABASE_URL=file:../data/db.sqlite
+
+  hub:
+    build:
+      context: ./overwatch-agents
+    ports:
+      - "4000:4000"
+    environment:
+      - CORE_URL=http://core:3000
+
+  dashboard:
+    image: nginx:alpine
+    ports:
+      - "5000:80"
+    volumes:
+      - ./client:/usr/share/nginx/html
